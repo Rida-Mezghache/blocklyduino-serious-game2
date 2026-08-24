@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>BlocklyDuino - Smart in the Dark</title>
+  <script type="text/javascript" src="../@blockly/blockly_compressed.js"></script>
+  <script type="text/javascript" src="../@blockly/blocks_compressed.js"></script>
+  <script type="text/javascript" src="../@blockly/msg/js/en.js"></script>
+  <script type="text/javascript" src="../@blockly/closure/goog/base.js"></script>
+  <script>goog.provide('Blockly.Boards');</script>
+  <script type="text/javascript" src="../blocklyduino/msg/blocks_en.js"></script>
+  <script type="text/javascript" src="../blocklyduino/js/boards.json"></script>
+  <script type="text/javascript" src="../generators/arduino_generator.js"></script>
+  <script type="text/javascript" src="../blocklyduino/arduino/blockly/logic.js"></script>
+  <script type="text/javascript" src="../blocklyduino/arduino/blockly/math.js"></script>
+  <script type="text/javascript" src="../blocklyduino/arduino/board/board_base.js"></script>
+  <script type="text/javascript" src="../blocklyduino/arduino/addon/servo.js"></script>
+  <script type="text/javascript" src="../blocklyduino/arduino/typed_variable.js"></script>
+  <script type="text/javascript" src="../blocklyduino/blocks/board/board_base.js"></script>
+  <script type="text/javascript" src="../blocklyduino/blocks/servo/servo.js"></script>
+  <script type="text/javascript" src="levels-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      color: #333;
+    }
+
+    #main_container {
+      display: flex;
+      flex-direction: row;
+      height: 100vh;
+    }
+
+    #blocklyDuino_content {
+      flex: 0 0 70%;
+      overflow: auto;
+    }
+
+    #blocklyDuino_documentation {
+      flex: 0 0 30%;
+      padding: 20px;
+      background: #f8faff;
+      overflow-y: auto;
+      color: #2c3e50;
+      position: relative;
+    }
+
+    .documentation-title {
+      color: #2980b9;
+      margin-top: 0;
+      margin-bottom: 25px;
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 3px solid #667eea;
+      padding-bottom: 12px;
+      position: relative;
+    }
+
+    .documentation-title::after {
+      content: '\2728';
+      position: absolute;
+      right: 0;
+      bottom: 8px;
+      font-size: 20px;
+    }
+
+    .accordion-category {
+      margin-bottom: 15px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .accordion-header {
+      background: #ffffff;
+      padding: 15px 20px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #34495e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      transition: background 0.3s ease;
+    }
+
+    .accordion-header:hover {
+      background: #f0f8ff;
+    }
+
+    .accordion-header .toggle-icon {
+      font-size: 24px;
+      font-weight: bold;
+      margin-right: 10px;
+      color: #667eea;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    .accordion-header.active .toggle-icon {
+      transform: rotate(45deg);
+    }
+
+    .accordion-content {
+      padding: 20px;
+      background: #fdfdfd;
+      border-top: none;
+      color: #3b506b;
+    }
+
+    .accordion-item h3 {
+      color: #3498db;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      border-bottom: 1px dotted #aed6f1;
+      padding-bottom: 5px;
+    }
+
+    .accordion-item p {
+      margin-bottom: 15px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .code-snippet {
+      background-color: #f0f4f7;
+      border-left: 4px solid #764ba2;
+      padding: 10px 15px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+
+    .code-snippet pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .no-doc-message {
+      text-align: center;
+      padding: 50px 20px;
+      font-size: 18px;
+      color: #667eea;
+      font-weight: 500;
+    }
+
+    .header-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 24px;
+      margin: 0;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1::before {
+      content: "\1F527";
+      font-size: 28px;
+      -webkit-text-fill-color: initial;
+    }
+
+    #levelBadge {
+      background: linear-gradient(135deg, #ff9800, #fb8c00);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      -webkit-text-fill-color: white;
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    #tabRow {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+    }
+
+    #tabRow>td {
+      border: none;
+      position: relative;
+    }
+
+    .tabon {
+      background: linear-gradient(135deg, #667eea, #764ba2) !important;
+      color: white !important;
+      padding: 12px 24px !important;
+      border-radius: 8px 8px 0 0 !important;
+      font-weight: 600;
+      box-shadow: 0 -2px 10px rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+      transition: all 0.3s ease;
+    }
+
+    .taboff {
+      cursor: pointer;
+      padding: 12px 24px;
+      color: #666;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .taboff::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .taboff:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      transform: translateY(-1px);
+    }
+
+    .taboff:hover::before {
+      left: 100%;
+    }
+
+    .tabmin {
+      border: none !important;
+      width: 10px;
+    }
+
+    .tabmax {
+      border: none !important;
+      width: 99%;
+      text-align: right;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+      margin: 0 5px;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+    }
+
+    #extractCodeButton {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+    }
+
+    #extractCodeButton:hover {
+      box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    #extractCodeButton::before {
+      content: "\1F4E4 ";
+      margin-right: 5px;
+    }
+
+    #toggleDocumentationButton {
+      background: linear-gradient(135deg, #ff9800, #fb8c00);
+      box-shadow: 0 2px 10px rgba(255, 152, 0, 0.3);
+    }
+
+    #toggleDocumentationButton:hover {
+      box-shadow: 0 4px 20px rgba(255, 152, 0, 0.4);
+    }
+
+    #toggleDocumentationButton::before {
+      content: "\1F4DA ";
+      margin-right: 5px;
+    }
+
+    #showHelpButton {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      box-shadow: 0 2px 10px rgba(0, 123, 255, 0.3);
+    }
+
+    #showHelpButton:hover {
+      box-shadow: 0 4px 20px rgba(0, 123, 255, 0.4);
+    }
+
+    #showHelpButton::before {
+      content: "\2753 ";
+      margin-right: 5px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 0;
+      padding: 0;
+      border: none;
+      width: 100%;
+    }
+
+    td {
+      padding: 0;
+      vertical-align: top;
+    }
+
+    .content {
+      visibility: hidden;
+      margin: 0;
+      padding: 0;
+      position: absolute;
+      direction: ltr;
+      background: white;
+      border-radius: 0 8px 8px 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    #content_blocks {
+      padding: 0;
+      background: #f8faff;
+    }
+
+    .blocklySvg {
+      border: none !important;
+      border-radius: 0 8px 8px 8px !important;
+    }
+
+    #content_arduino {
+      resize: none;
+      outline: none;
+      border: none;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 20px;
+      background: #0d1117;
+      color: #c9d1d9;
+      overflow: auto;
+      border-radius: 0 8px 8px 8px;
+    }
+
+    #content_arduino::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    #content_arduino::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    #content_arduino::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+    }
+
+    #content_arduino::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      transform: translateX(350px);
+      transition: transform 0.3s ease;
+      z-index: 10000;
+      max-width: 300px;
+    }
+
+    .notification.success {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+    }
+
+    .notification.error {
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    #feedbackBox {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      background: rgba(30, 30, 30, 0.85);
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      max-width: 320px;
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      z-index: 10001;
+      max-width: 600px;
+      width: 90%;
+      text-align: left;
+      animation: fadeInScale 0.3s ease-out forwards;
+      border: 1px solid #e0e0e0;
+      position: relative;
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+      color: #333;
+      font-size: 24px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .modal-content ol {
+      margin-left: 20px;
+      padding-left: 0;
+      list-style-type: decimal;
+      color: #555;
+    }
+
+    .modal-content ol li {
+      margin-bottom: 8px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #888;
+      cursor: pointer;
+      transition: color 0.3s ease;
+      line-height: 1;
+    }
+
+    .close-button:hover {
+      color: #333;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 20px;
+        padding: 12px 15px;
+      }
+
+      .tabon,
+      .taboff {
+        padding: 10px 16px !important;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 8px 16px;
+        font-size: 13px;
+        margin: 0 3px;
+      }
+
+      .tabmax {
+        padding: 10px 15px;
+      }
+
+      #main_container {
+        flex-direction: column;
+      }
+
+      #blocklyDuino_content,
+      #blocklyDuino_documentation {
+        flex: 0 0 100%;
+        height: 50vh;
+      }
+
+      #blocklyDuino_documentation {
+        padding: 15px;
+      }
+
+      .documentation-title {
+        font-size: 24px;
+      }
+
+      .accordion-header {
+        font-size: 16px;
+        padding: 12px 15px;
+      }
+
+      .accordion-content {
+        padding: 15px;
+      }
+
+      .accordion-item h3 {
+        font-size: 18px;
+      }
+
+      .code-snippet {
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+
+      #modal .modal-content {
+        padding: 20px;
+        max-width: 95%;
+        width: auto;
+      }
+
+      .close-button {
+        font-size: 24px;
+        top: 10px;
+        right: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body onload="init()">
+  <section id="main_container">
+    <section id="blocklyDuino_content">
+      <table height="100%" width="100%">
+        <tr>
+          <td class="header-container">
+            <h1>SMART IN THE DARK <span id="levelBadge"></span></h1>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <table width="100%">
+              <tr id="tabRow" height="1em">
+                <td id="tab_blocks" class="tabon" onclick="tabClick('blocks')">🧩 Blocks</td>
+                <td class="tabmin">&nbsp;</td>
+                <td id="tab_arduino" class="taboff" onclick="tabClick('arduino')">⚡ Arduino</td>
+                <td class="tabmax">
+                  <button type="button" onclick="resetClick()">Reset</button>
+                  <button id="toggleDocumentationButton">documentation</button>
+                  <button id="showHelpButton">Help</button>
+                  <button id="extractCodeButton">Upload to Arduino</button>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td height="99%" id="content_area"></td>
+        </tr>
+      </table>
+      <div id="content_blocks" class="content"></div>
+      <textarea id="content_arduino" class="content" readonly wrap="off"></textarea>
+    </section>
+    <section id="blocklyDuino_documentation"></section>
+
+    <div id="modal">
+      <div class="modal-content"></div>
+    </div>
+    <div id="feedbackBox"></div>
+  </section>
+
+  <script>
+    var TABS_ = ['blocks', 'arduino'];
+    var selected = 'blocks';
+    var workspace = null;
+
+    function getLevelFromUrl() {
+      var match = window.location.search.match(/[?&]level=(\d+)/);
+      var level = match ? parseInt(match[1], 10) : 1;
+      if (!(level >= 1 && level <= 4)) {
+        level = 1;
+      }
+      return String(level);
+    }
+
+    var currentLevel = getLevelFromUrl();
+
+    function tabClick(clickedName) {
+      for (var i = 0; i < TABS_.length; i++) {
+        var name = TABS_[i];
+        document.getElementById('tab_' + name).className = 'taboff';
+        document.getElementById('content_' + name).style.visibility = 'hidden';
+      }
+      selected = clickedName;
+      document.getElementById('tab_' + clickedName).className = 'tabon';
+      document.getElementById('content_' + clickedName).style.visibility = 'visible';
+      renderContent();
+      if (clickedName == 'blocks') {
+        Blockly.svgResize(workspace);
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+
+    function resetClick() {
+      location.reload();
+    }
+
+    function renderContent() {
+      var content = document.getElementById('content_' + selected);
+      if (content.id == 'content_blocks') {
+        workspace.render();
+      } else if (content.id == 'content_arduino') {
+        var arduinoTextarea = document.getElementById('content_arduino');
+        arduinoTextarea.value = Blockly.Arduino.workspaceToCode(workspace);
+        arduinoTextarea.focus();
+      }
+    }
+
+    function getBBox_(element) {
+      var height = element.offsetHeight;
+      var width = element.offsetWidth;
+      var x = 0;
+      var y = 0;
+      do {
+        x += element.offsetLeft;
+        y += element.offsetTop;
+        element = element.offsetParent;
+      } while (element);
+      return {
+        height: height,
+        width: width,
+        x: x,
+        y: y
+      };
+    }
+
+    function renderDocumentationContent() {
+      var docSection = document.getElementById('blocklyDuino_documentation');
+      var documentationData = levelDocumentation[currentLevel] || [];
+
+      docSection.innerHTML = '';
+
+      if (documentationData.length === 0) {
+        docSection.innerHTML = '<p class="no-doc-message">No documentation available for this level.</p>';
+        return;
+      }
+
+      docSection.innerHTML += '<h2 class="documentation-title">Level ' + currentLevel + ' Documentation </h2>';
+
+      documentationData.forEach(function (categoryData) {
+        var categoryDiv = document.createElement('div');
+        categoryDiv.classList.add('accordion-category');
+
+        var header = document.createElement('div');
+        header.classList.add('accordion-header');
+        header.innerHTML = '<span class="toggle-icon">+</span> ' + categoryData.category;
+        categoryDiv.appendChild(header);
+
+        var contentDiv = document.createElement('div');
+        contentDiv.classList.add('accordion-content');
+        contentDiv.style.display = 'none';
+
+        categoryData.items.forEach(function (item) {
+          var itemDiv = document.createElement('div');
+          itemDiv.classList.add('accordion-item');
+          itemDiv.innerHTML =
+            '<h3>' + item.title + '</h3>' +
+            '<p>' + item.description + '</p>' +
+            '<div class="code-snippet"><pre><code>' + item.codeSnippet + '</code></pre></div>';
+          contentDiv.appendChild(itemDiv);
+        });
+
+        categoryDiv.appendChild(contentDiv);
+        docSection.appendChild(categoryDiv);
+
+        header.addEventListener('click', function () {
+          var isOpen = contentDiv.style.display === 'block';
+          contentDiv.style.display = isOpen ? 'none' : 'block';
+          header.querySelector('.toggle-icon').textContent = isOpen ? '+' : '\u2013';
+          header.classList.toggle('active', !isOpen);
+        });
+      });
+    }
+
+    function renderHelpContent_Alternative() {
+      var hints = levelHints[currentLevel] || ['No help available for this level.'];
+      var modalContent = document.querySelector('.modal-content');
+
+      modalContent.innerHTML = '';
+
+      var closeButton = document.createElement('span');
+      closeButton.classList.add('close-button');
+      closeButton.textContent = '\u00D7';
+      closeButton.onclick = closeModal;
+      modalContent.appendChild(closeButton);
+
+      var title = document.createElement('h2');
+      title.textContent = 'Help for Level ' + currentLevel;
+      modalContent.appendChild(title);
+
+      var helpDiv = document.createElement('div');
+      helpDiv.id = 'helpContent';
+      modalContent.appendChild(helpDiv);
+
+      var ol = document.createElement('ol');
+      hints.forEach(function (hint) {
+        var li = document.createElement('li');
+        li.textContent = hint;
+        ol.appendChild(li);
+      });
+      helpDiv.appendChild(ol);
+
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    function init() {
+      var container = document.getElementById('content_area');
+      var onresize = function () {
+        var bBox = getBBox_(container);
+        for (var i = 0; i < TABS_.length; i++) {
+          var el = document.getElementById('content_' + TABS_[i]);
+          el.style.top = bBox.y + 'px';
+          el.style.left = bBox.x + 'px';
+          el.style.height = bBox.height + 'px';
+          el.style.width = bBox.width + 'px';
+        }
+        if (workspace) {
+          Blockly.svgResize(workspace);
+        }
+      };
+      window.addEventListener('resize', onresize, false);
+
+      document.getElementById('levelBadge').textContent = 'Level ' + currentLevel;
+
+      workspace = Blockly.inject(document.getElementById('content_blocks'), {
+        grid: {
+          spacing: 25,
+          length: 3,
+          colour: '#e6f3ff',
+          snap: true
+        },
+        media: '../@blockly/media/',
+        toolbox: levelToolbox[currentLevel],
+        move: {
+          scrollbars: true,
+          drag: true,
+          wheel: false
+        },
+        zoom: {
+          controls: true,
+          wheel: true,
+          startScale: 1.0,
+          maxScale: 3,
+          minScale: 0.3,
+          scaleSpeed: 1.1
+        },
+        trashcan: true
+      });
+      Code.workspace = workspace;
+
+      var xmlText = levelXML[currentLevel];
+      if (xmlText) {
+        var xmlDom = Blockly.Xml.textToDom(xmlText);
+        Blockly.Xml.domToWorkspace(xmlDom, workspace);
+      } else {
+        console.error('Invalid level:', currentLevel);
+      }
+
+      onresize();
+
+      renderDocumentationContent();
+
+      document.getElementById('extractCodeButton').onclick = sendCodeToGDevelop;
+      document.getElementById('toggleDocumentationButton').onclick = toggleDocumentation;
+      document.getElementById('showHelpButton').onclick = renderHelpContent_Alternative;
+
+      window.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'blocklyFeedback') {
+          var feedback = event.data.message;
+          console.log('Received feedback from GDevelop:', feedback);
+          showNotification(feedback, feedback === 'Correct!' ? 'success' : 'error');
+          var box = document.getElementById('feedbackBox');
+          if (box) {
+            box.textContent = feedback;
+            box.style.display = 'block';
+          }
+        }
+      });
+
+      document.addEventListener('click', computeClickCount);
+
+      renderHelpContent_Alternative();
+    }
+
+    function sendCodeToGDevelop() {
+      if (typeof Blockly !== 'undefined' && workspace) {
+        var generatedCode = Blockly.Arduino.workspaceToCode(workspace);
+        console.log('Generated Arduino Code:', generatedCode);
+        window.parent.postMessage({
+          type: 'blocklyCode',
+          code: generatedCode
+        }, '*');
+      } else {
+        console.error('Blockly or workspace is not defined.');
+      }
+    }
+
+    function showNotification(message, type) {
+      var notification = document.createElement('div');
+      notification.className = 'notification ' + type;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      setTimeout(function () {
+        notification.classList.add('show');
+      }, 100);
+      setTimeout(function () {
+        notification.classList.remove('show');
+        setTimeout(function () {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+
+    var clickCounter = 0;
+
+    function computeClickCount() {
+      clickCounter++;
+      console.log('Total clicks:', clickCounter);
+      var displayElement = document.getElementById('clickDisplay');
+      if (displayElement) {
+        displayElement.textContent = 'Clicks: ' + clickCounter;
+      }
+      window.parent.postMessage({
+        type: 'clickCount',
+        clicks: clickCounter
+      }, '*');
+    }
+
+    function getClickCount() {
+      return clickCounter;
+    }
+
+    function toggleDocumentation() {
+      var documentationSection = document.getElementById('blocklyDuino_documentation');
+      var contentSection = document.getElementById('blocklyDuino_content');
+      if (documentationSection.style.display === 'none') {
+        documentationSection.style.display = 'block';
+        contentSection.style.flex = '0 0 70%';
+        documentationSection.style.flex = '0 0 30%';
+        if (window.innerWidth <= 768) {
+          contentSection.classList.remove('full-width-mobile');
+        }
+      } else {
+        documentationSection.style.display = 'none';
+        contentSection.style.flex = '1';
+        if (window.innerWidth <= 768) {
+          contentSection.classList.add('full-width-mobile');
+        }
+      }
+      window.dispatchEvent(new Event('resize'));
+    }
+  </script>
+</body>
+
+</html>
